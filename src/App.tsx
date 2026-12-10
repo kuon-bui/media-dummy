@@ -90,11 +90,14 @@ export default function App() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Tạo file dummy cho media-task</h1>
-        <p className="text-sm text-slate-600">
-          Tạo file thật, đặt tên đúng quy tắc, để upload tay khi đi qua các bước của dự án. Mọi thứ chạy trên trình duyệt, không gửi đi đâu.
-        </p>
+      <header className="flex items-center gap-4">
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="size-12 shrink-0" />
+        <div>
+          <h1 className="text-2xl font-semibold">Tạo file dummy cho media-task</h1>
+          <p className="text-sm text-slate-600">
+            Tạo file thật, đặt tên đúng quy tắc, để upload tay khi đi qua các bước của dự án. Mọi thứ chạy trên trình duyệt, không gửi đi đâu.
+          </p>
+        </div>
       </header>
 
       <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
