@@ -88,149 +88,138 @@ export default function App() {
     }
   }
 
+  const allSelected = variants.length === VARIANTS.length;
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6">
-      <header className="flex items-center gap-4">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="size-12 shrink-0" />
-        <div>
-          <h1 className="text-2xl font-semibold">Tạo file dummy cho media-task</h1>
-          <p className="text-sm text-slate-600">
-            Tạo file thật, đặt tên đúng quy tắc, để upload tay khi đi qua các bước của dự án. Mọi thứ chạy trên trình duyệt, không gửi đi đâu.
-          </p>
-        </div>
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="Media Dummy — trang chủ">
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" />
+          <span>media<span className="brand-light">dummy</span></span>
+        </a>
+        <div className="topbar-meta"><span className="live-dot" /> Chạy hoàn toàn trên trình duyệt</div>
+        <a className="topbar-link" href="https://github.com/chillgroup/media-task" target="_blank" rel="noreferrer">Tài liệu dự án <span aria-hidden="true">↗</span></a>
       </header>
 
-      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Mã dự án" error={errors.code}>
-          <input className={inputCls} value={code} onChange={(e) => setCode(e.target.value.trim())} />
-        </Field>
-        <Field label="SKU (phẩy hoặc xuống dòng)" error={errors.skus}>
-          <textarea className={inputCls} rows={2} value={skuText} onChange={(e) => setSkuText(e.target.value)} />
-        </Field>
-        <Field label="Góc chụp / scene" error={errors.angles}>
-          <textarea className={inputCls} rows={2} value={angleText} onChange={(e) => setAngleText(e.target.value)} />
-        </Field>
-        <Field label="Định dạng Selected / Final">
-          <select className={inputCls} value={imageExt} onChange={(e) => setImageExt(e.target.value as ImageExt)}>
-            {IMAGE_EXTS.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="STT từ – đến" error={errors.seq}>
-          <div className="flex gap-2">
-            <NumInput value={seqFrom} onChange={setSeqFrom} />
-            <NumInput value={seqTo} onChange={setSeqTo} />
+      <div className="workspace" id="top">
+        <section className="intro">
+          <div className="eyebrow"><span className="eyebrow-mark">MD</span> CÔNG CỤ HỖ TRỢ MEDIA-TASK</div>
+          <h1>Tạo bộ file mẫu,<br /><span>sẵn sàng cho quy trình.</span></h1>
+          <p>Chuẩn bị file dummy đúng định dạng và quy tắc đặt tên để kiểm thử từng bước của dự án.</p>
+          <div className="privacy-note"><span aria-hidden="true">◉</span> File được tạo ngay trên thiết bị. Không tải lên máy chủ.</div>
+        </section>
+
+        <div className="content-grid">
+          <div className="form-column">
+            <section className="panel config-panel" aria-labelledby="config-title">
+              <div className="panel-heading">
+                <div className="section-index">01</div>
+                <div><h2 id="config-title">Thông tin bộ file</h2><p>Cấu hình dữ liệu dùng để tạo file</p></div>
+              </div>
+              <div className="form-grid">
+                <Field label="Mã dự án" error={errors.code} className="field-wide">
+                  <input className="control mono" value={code} onChange={(e) => setCode(e.target.value.trim())} aria-invalid={!!errors.code} />
+                </Field>
+                <Field label="SKU" hint="Phân tách bằng dấu phẩy hoặc xuống dòng" error={errors.skus}>
+                  <textarea className="control" rows={2} value={skuText} onChange={(e) => setSkuText(e.target.value)} aria-invalid={!!errors.skus} />
+                </Field>
+                <Field label="Góc chụp / scene" hint="Ví dụ: front, back" error={errors.angles}>
+                  <textarea className="control" rows={2} value={angleText} onChange={(e) => setAngleText(e.target.value)} aria-invalid={!!errors.angles} />
+                </Field>
+                <Field label="Định dạng Selected / Final" className="field-wide">
+                  <select className="control" value={imageExt} onChange={(e) => setImageExt(e.target.value as ImageExt)}>
+                    {IMAGE_EXTS.map((x) => <option key={x}>{x}</option>)}
+                  </select>
+                </Field>
+                <Field label="STT từ – đến" error={errors.seq}>
+                  <div className="joined-controls"><NumInput value={seqFrom} onChange={setSeqFrom} /><span>đến</span><NumInput value={seqTo} onChange={setSeqTo} /></div>
+                </Field>
+                <Field label="Phiên bản (v)" error={errors.version}><NumInput value={version} onChange={setVersion} /></Field>
+                <Field label="Số file mỗi loại khác" error={errors.count}><NumInput value={count} onChange={setCount} /></Field>
+                <Field label="Dung lượng thêm (MB)" hint="Áp dụng cho CR3 / JPG / PNG" error={errors.padMB}><NumInput value={padMB} onChange={setPadMB} /></Field>
+              </div>
+            </section>
+
+            <section className="panel stages-panel" aria-labelledby="stages-title">
+              <div className="panel-heading compact-heading">
+                <div className="section-index">02</div>
+                <div><h2 id="stages-title">Chọn giai đoạn</h2><p>Chọn bộ file theo tiến trình sản xuất</p></div>
+                <button className="text-action" onClick={() => setVariants(allSelected ? [] : VARIANTS.map((v) => v.id))}>{allSelected ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>
+              </div>
+              <div className="preset-list" role="group" aria-label="Bộ giai đoạn">
+                {STEPS.map((s) => (
+                  <button key={s.id} title={s.hint} onClick={() => setVariants(s.variants)} className={`preset-button ${s.variants.length === variants.length && s.variants.every((v) => variants.includes(v)) ? "is-active" : ""}`}>
+                    <span>{s.label}</span><span className="preset-arrow" aria-hidden="true">↗</span>
+                  </button>
+                ))}
+              </div>
+              <div className="variant-list">
+                {VARIANTS.map((v) => (
+                  <label key={v.id} className={`variant-option ${variants.includes(v.id) ? "is-checked" : ""}`}>
+                    <input type="checkbox" checked={variants.includes(v.id)} onChange={() => toggle(v.id)} />
+                    <span className="checkmark" aria-hidden="true">✓</span>
+                    <span className="variant-copy"><span>{v.label}</span><small>{v.folder}</small></span>
+                  </label>
+                ))}
+              </div>
+            </section>
           </div>
-        </Field>
-        <Field label="Phiên bản (v)" error={errors.version}>
-          <NumInput value={version} onChange={setVersion} />
-        </Field>
-        <Field label="Số file mỗi loại khác" error={errors.count}>
-          <NumInput value={count} onChange={setCount} />
-        </Field>
-        <Field label="Dung lượng thêm (MB, cho CR3/jpg/png)" error={errors.padMB}>
-          <NumInput value={padMB} onChange={setPadMB} />
-        </Field>
-      </section>
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <div className="flex flex-wrap gap-2">
-          {STEPS.map((s) => (
-            <button
-              key={s.id}
-              title={s.hint}
-              onClick={() => setVariants(s.variants)}
-              className={`rounded-full border px-3 py-1 text-sm ${
-                s.variants.length === variants.length && s.variants.every((v) => variants.includes(v))
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-300 hover:bg-slate-100"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-          <button onClick={() => setVariants(VARIANTS.map((v) => v.id))} className="rounded-full border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100">
-            Tất cả
-          </button>
+          <aside className="preview-column">
+            <section className="preview-summary" aria-label="Tổng quan bộ file">
+              <div><span className="summary-label">FILE DỰ KIẾN</span><strong>{files.length}</strong><span className="summary-caption">file trong bộ</span></div>
+              <div className="summary-divider" />
+              <div><span className="summary-label">DỰ ÁN</span><strong className="project-code">{validCode(code) ? code : "—"}</strong><span className="summary-caption">mã bộ file</span></div>
+            </section>
+            <section className="panel file-panel" aria-labelledby="files-title">
+              <div className="file-panel-heading">
+                <div><div className="eyebrow small-eyebrow">03 / KIỂM TRA ĐẦU RA</div><h2 id="files-title">Danh sách file</h2></div>
+                <span className="count-pill">{files.length} file</span>
+              </div>
+              <div className="download-row">
+                <button disabled={!valid || files.length === 0 || working} onClick={downloadZip} className="download-button">
+                  <span className="download-icon" aria-hidden="true">↓</span> Tải toàn bộ ZIP <span className="button-count">{files.length}</span>
+                </button>
+                {status && <p className="progress-message" role="status">{status}</p>}
+              </div>
+              {mp4Unsupported && <p className="notice notice-warning" role="status">Trình duyệt chưa hỗ trợ tạo MP4. File này sẽ được bỏ qua khi tải ZIP; hãy thử Chrome hoặc Edge.</p>}
+              {notes.map((n) => <p key={n} className="notice notice-error" role="alert">{n}</p>)}
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Tên file</th><th>Loại</th><th>Thư mục</th><th>Quy tắc</th><th><span className="sr-only">Tải file</span></th></tr></thead>
+                  <tbody>
+                    {files.slice(0, PREVIEW_LIMIT).map((f) => {
+                      const named = VARIANTS.find((v) => v.id === f.variant)?.named;
+                      const err = named ? validateFileName(f.name, code) : null;
+                      return <tr key={f.path}>
+                        <td className="file-name">{f.name}</td><td>{f.kind}</td><td className="folder-name">{f.folder}</td>
+                        <td>{!named ? <span className="rule-muted">Tự do</span> : err ? <span className="rule-invalid">{err}</span> : <span className="rule-valid"><span aria-hidden="true">✓</span> Hợp lệ</span>}</td>
+                        <td className="action-cell"><button disabled={working} onClick={() => downloadOne(f)} className="row-download">{busyPath === f.path ? "Đang tạo…" : "Tải ↓"}</button></td>
+                      </tr>;
+                    })}
+                  </tbody>
+                </table>
+                {files.length > PREVIEW_LIMIT && <p className="table-footnote">Còn {files.length - PREVIEW_LIMIT} file nữa trong gói ZIP.</p>}
+                {files.length === 0 && <div className="empty-state"><span aria-hidden="true">＋</span><strong>{valid ? "Chưa chọn loại file" : "Cần kiểm tra lại thông tin"}</strong><p>{valid ? "Chọn ít nhất một loại file để xem trước." : "Sửa các trường được đánh dấu ở bên trái."}</p></div>}
+              </div>
+            </section>
+            <p className="footer-note">MEDIA DUMMY <span>·</span> TẠO FILE CỤC BỘ, AN TOÀN VÀ RIÊNG TƯ</p>
+          </aside>
         </div>
-        <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">
-          {VARIANTS.map((v) => (
-            <label key={v.id} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={variants.includes(v.id)} onChange={() => toggle(v.id)} />
-              <span>{v.label}</span>
-              <span className="text-xs text-slate-400">{v.folder}</span>
-            </label>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            disabled={!valid || files.length === 0 || working}
-            onClick={downloadZip}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
-          >
-            Tải ZIP ({files.length} file)
-          </button>
-          {status && <span className="text-sm text-slate-600">{status}</span>}
-        </div>
-        {mp4Unsupported && (
-          <p className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">Trình duyệt này không ghi được MP4; file MP4 sẽ bị bỏ qua. Dùng Chrome hoặc Edge bản mới.</p>
-        )}
-        {notes.map((n) => (
-          <p key={n} className="rounded-md bg-red-50 p-2 text-sm text-red-700">
-            {n}
-          </p>
-        ))}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-100 text-left text-slate-600">
-              <tr>
-                <th className="px-3 py-2">Tên file</th>
-                <th className="px-3 py-2">Loại</th>
-                <th className="px-3 py-2">Thư mục</th>
-                <th className="px-3 py-2">Quy tắc tên</th>
-                <th className="px-3 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {files.slice(0, PREVIEW_LIMIT).map((f) => {
-                const named = VARIANTS.find((v) => v.id === f.variant)?.named;
-                const err = named ? validateFileName(f.name, code) : null;
-                return (
-                  <tr key={f.path} className="border-t border-slate-100">
-                    <td className="px-3 py-1.5 font-mono">{f.name}</td>
-                    <td className="px-3 py-1.5">{f.kind}</td>
-                    <td className="px-3 py-1.5 text-slate-500">{f.folder}</td>
-                    <td className="px-3 py-1.5">{!named ? <span className="text-slate-400">tự do</span> : err ? <span className="text-red-600">{err}</span> : <span className="text-green-700">hợp lệ</span>}</td>
-                    <td className="px-3 py-1.5 text-right">
-                      <button disabled={working} onClick={() => downloadOne(f)} className="text-blue-700 hover:underline disabled:opacity-40">
-                        {busyPath === f.path ? "Đang tạo…" : "Tải"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {files.length > PREVIEW_LIMIT && <p className="p-2 text-center text-xs text-slate-500">… và {files.length - PREVIEW_LIMIT} file nữa (có trong ZIP)</p>}
-          {files.length === 0 && <p className="p-4 text-center text-sm text-slate-500">{valid ? "Chưa chọn loại file nào" : "Sửa các trường báo lỗi ở trên"}</p>}
-        </div>
-      </section>
+      </div>
     </main>
   );
 }
 
-const inputCls = "w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-slate-900 focus:outline-none";
+const inputCls = "control";
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({ label, hint, error, className = "", children }: { label: string; hint?: string; error?: string; className?: string; children: React.ReactNode }) {
   return (
-    <label className="block space-y-1">
-      <span className="text-xs font-medium text-slate-600">{label}</span>
+    <label className={`field ${className}`}>
+      <span className="field-label">{label}</span>
       {children}
-      {error && <span className="block text-xs text-red-600">{error}</span>}
+      {hint && !error && <span className="field-hint">{hint}</span>}
+      {error && <span className="field-error">{error}</span>}
     </label>
   );
 }
